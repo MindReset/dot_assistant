@@ -1,14 +1,14 @@
 {
-  "name": "mindreset-dot-skill",
+  "name": "mindreset-dot-assistant",
   "interface": {
-    "displayName": "MindReset Dot Skill"
+    "displayName": "MindReset Dot Assistant"
   },
   "plugins": [
     {
-      "name": "dot-skill",
+      "name": "dot-assistant",
       "source": {
         "source": "local",
-        "path": "./plugins/dot-skill"
+        "path": "./plugins/dot-assistant"
       },
       "policy": {
         "installation": "AVAILABLE",

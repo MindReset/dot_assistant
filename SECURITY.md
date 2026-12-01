@@ -2,15 +2,19 @@
 
 ## Supported Versions
 
-Security fixes are handled on the latest published version of Dot Skill. Users should update to
+Security fixes are handled on the latest published version of Dot Assistant. Users should update to
 the newest tag or reinstall the latest Codex plugin version when security-related changes are
 released.
 
 ## Credential Handling
 
-Dot Skill helper scripts read the Dot. API key from the local `DOT_API_KEY` environment variable.
-The local MCP server uses the same environment variable. The plugin, server, and scripts do not
-store API keys, device IDs, or request history.
+For remote MCP, enter the Client ID and Secret through `dot-assistant configure` in
+your own terminal. The helper saves them in a private profile under `~/.config/dot-assistant/`.
+Configure `dot-assistant headers` as your MCP client's local HTTP header helper. Its output
+includes a short-lived access token.
+
+For direct OpenAPI requests, store your API key or OAuth client credentials in the calling
+environment's secret store.
 
 Requests are sent to the Dot. OpenAPI service at:
 
@@ -21,11 +25,10 @@ https://dot.mindreset.tech
 ## User Responsibilities
 
 - Do not commit `.env`, API keys, device serial numbers, or private image URLs.
-- Rotate your Dot. API key if it may have been exposed.
+- Rotate an API key or OAuth client secret if it may have been exposed.
 - Use separate API keys for development, demos, and production workflows when possible.
 - Review generated Canvas, text, image, and link payloads before sending them to a real device.
-- Keep the MCP process environment private. Do not pass `DOT_API_KEY` as a tool argument or place it
-  in an MCP configuration file.
+- Keep OAuth profile files, access tokens, and signed upload URLs private.
 
 ## Reporting a Vulnerability
 

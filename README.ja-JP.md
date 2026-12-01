@@ -1,4 +1,4 @@
-# Dot Skill
+# Dot Assistant
 
 **言語:** [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
@@ -11,26 +11,34 @@
 ![MCP Ready](https://img.shields.io/badge/MCP-Ready-7C3AED?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)
 
-AI アシスタントが Dot. デバイスと連携するための Agent Skill とローカル MCP Server です。
+普段使っている AI エージェントで、自分の Dot デバイスや組織のデバイスソフトウェアを管理できます。
 
-📚 **公式ドキュメント**: [https://dot.mindreset.tech/docs/service/open/skill](https://dot.mindreset.tech/docs/service/open/skill)
+📚 **公式ドキュメント**: [https://dot.mindreset.tech/docs/service/open/connect-your-agent](https://dot.mindreset.tech/docs/service/open/connect-your-agent)
 
-## Dot Skill とは？
+## AI エージェントと連携する
 
-Dot Skill を使用すると、以下のことができます：
+[Dot Assistant セットアップガイド](https://dot.mindreset.tech/docs/service/open/assistant-setup)に沿って、リモート MCP と必要な認証方式に対応する AI エージェントを接続します。自分のデバイスには個人用 OAuth クライアントを、組織のデバイスソフトウェアには組織用 OAuth クライアントを使います。
 
+## Dot Assistant とは？
+
+Dot Assistant を使用すると、以下のことができます：
+
+- **Dot について質問する**：公式ドキュメントから回答や手順を確認できます。
 - **デバイスコンテンツの制御**: Dot. デバイスにテキスト、画像、Canvas API レイアウトなどのコンテンツを表示
 - **定時コンテンツの更新**: Text、Image、Canvas API の内容を固定リストに送り、設定した表示時刻を維持
 - **Canvas レイアウトの設計**: 専用の Canvas designer skill で `windowData` カード、ダッシュボード、リスト、条件、フォーマットを作成
 - **API コンテンツの命名**: テキスト、画像、Canvas API の内容にタスク別名を設定して一覧で見分けやすくする
 - **デバイス状態の確認**: デバイスのバッテリー、WiFi 信号、現在の表示内容のリアルタイム情報を取得
 - **デバイスの管理**: デバイスの一覧表示、デバイス ID の取得、コンテンツの切り替え
+- **組織のデバイスソフトウェアを管理**: プロジェクトやバージョンを確認し、下書きをアップロードして、テスト版の公開や正式版の審査申請を行う
 
 このリポジトリは役割を分けています：
 
-- `dot-device-openapi`: デバイス操作、API 呼び出し、ヘルパースクリプト
+- [`dot-docs`](skills/dot-docs/SKILL.md)：公式ドキュメントの検索と手順案内
+- `dot-device-openapi`: デバイス操作と API ガイド
 - `dot-canvas-designer`: Canvas API `windowData` の設計とレイアウトガイド
 - `dot-openapi`: 古いインストール向けの互換入口
+- `dot_assistant`: リモート MCP 用のローカル OAuth・アップロードヘルパー
 
 ## 製品資料と画面デザイン
 
@@ -39,65 +47,50 @@ Dot Skill を使用すると、以下のことができます：
 | Read Pico | [製品ドキュメント](https://dot.mindreset.tech/docs/read_0)、[ハードウェア資料](https://github.com/MindReset/dot_open_platform/tree/main/devices/read_0)、[公式サンプルファームウェア](https://github.com/MindReset/read_pico_firmware) |
 | Rand/0 | [製品ドキュメント](https://dot.mindreset.tech/docs/rand_0)、[ローカル表示モードとブラウザーサンプル](https://github.com/MindReset/dot_open_platform/tree/main/capabilities/rand_0_display_mode) |
 
-[製品ガイド](skills/dot-device-openapi/references/products.md)にハードウェアと接続方法をまとめています。Read Pico のファームウェア開発と Rand/0 のローカル表示モードは、Dot クラウド API の対応を意味しません。以下のアカウントと API キーの条件はクラウド操作向けで、資料の閲覧やコンテンツ設計には不要です。
+[製品ガイド](skills/dot-device-openapi/references/products.md)にハードウェアと接続方法をまとめています。Read Pico のファームウェア開発と Rand/0 のローカル表示モードは、Dot クラウド API の対応を意味しません。クラウド上のデバイスを操作するには認証情報が必要です。
 
 Canvas デザインスキルには[コンテンツ設計](skills/dot-canvas-designer/references/content-design.md)と[電子ペーパーのレイアウト](skills/dot-canvas-designer/references/display-design.md)を追加しています。情報の優先順位、文字、画像、多言語、空データや古いデータの表示を扱います。
 
-## 前提条件
-
-- Dot. アカウントと少なくとも 1 台のデバイス
-- Dot. App から取得した API キー
-- ローカルにインストールされた `python3`（ヘルパースクリプト使用時）
-
-## インストール
-
-固定リストの更新には、インストール済みのプラグイン、Skill、MCP Server のバージョン 0.3.0 以降が必要です。元のインストール方法で更新または再インストールし、エージェントと MCP Server を再起動してください。GPT Actions や OpenAPI 対応ツールでは、最新の OpenAPI schema を再インポートしてください。
+## Agent Skill のインストール
 
 ### `npx skills add` でインストール（推奨）
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git
+npx skills add https://github.com/MindReset/dot_assistant.git
 ```
 
 デバイス操作 skill のみインストール：
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git --skill dot-device-openapi
+npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-device-openapi
 ```
 
 Canvas designer skill のみインストール：
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git --skill dot-canvas-designer
+npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-canvas-designer
 ```
 
 ### 手動インストール
 
 ```bash
 mkdir -p ~/.agents/skills
-ln -sfn /path/to/dot_skill/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
-ln -sfn /path/to/dot_skill/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
+ln -sfn /path/to/dot_assistant/skills/dot-docs ~/.agents/skills/dot-docs
+ln -sfn /path/to/dot_assistant/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
+ln -sfn /path/to/dot_assistant/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
 ```
 
 インストール後、エージェントを再起動してください。
 
-## クイックスタート
+## OpenAPI クイックスタート
 
 1. **API キーの取得**: [公式ドキュメント](https://dot.mindreset.tech/docs/service/open/get_api) を参照
-2. **デバイス ID の取得**: [公式ドキュメント](https://dot.mindreset.tech/docs/service/open/get_device_id) を参照
+2. **デバイス ID の取得**: [公式ドキュメント](https://dot.mindreset.tech/docs/service/open/personal/manage-device/get_device_id) を参照
 3. **API の使用開始**: [Device API Reference](skills/dot-device-openapi/references/api_reference.md) でエンドポイントを確認し、[Canvas windowData Reference](skills/dot-canvas-designer/references/windowdata.md) で Canvas レイアウトを確認
 
-## ローカル MCP
+## エージェントとの互換性
 
-ローカル stdio MCP Server を `pipx` または `uvx` で実行できます。API キーは MCP プロセスの `DOT_API_KEY` 環境変数から読み取られます。
-
-```bash
-pipx install git+https://github.com/MindReset/dot_skill.git
-export DOT_API_KEY="dot_app_<your_api_key>"
-dot-mcp
-```
-
-Claude Code、CodeBuddy、Cursor、VS Code、Kimi Code、Hermes、OpenCode、Gemini CLI、Goose、Trae、MiniMax Code、DeepSeek Harness の設定例は [MCP configuration](docs/mcp-configs.md) を参照してください。Remote MCP はこのリリースには含まれていません。
+リモート MCP の接続要件、Agent Skill の追加方法、OpenAPI 連携は [エージェントのサポート](docs/agent-support.md)をご覧ください。
 
 ## API 概要
 
@@ -112,25 +105,7 @@ Claude Code、CodeBuddy、Cursor、VS Code、Kimi Code、Hermes、OpenCode、Gem
 | `/api/authV2/open/device/:deviceId/text`           | POST     | テキストコンテンツを表示   |
 | `/api/authV2/open/device/:deviceId/image`          | POST     | 画像コンテンツを表示       |
 | `/api/authV2/open/device/:deviceId/canvas`         | POST     | Canvas コンテンツを表示    |
-| `/api/authV2/open/device/:deviceId/:taskType/list` | GET      | デバイスタスクを一覧表示   |
-
-## ヘルパースクリプト
-
-`skills/dot-device-openapi/scripts/` ディレクトリには Python ヘルパースクリプトが含まれています：
-
-- `send_text.py`: デバイスにテキストを送信
-- `send_image.py`: デバイスに画像を送信
-- `send_canvas.py`: Canvas API の JSON レイアウトをデバイスに送信
-- `get_device_status.py`: 現在のデバイス状態を取得
-- `get_device_settings.py`: デバイス設定を取得
-- `update_device_settings.py`: デバイス設定を更新
-- `list_devices.py`: すべてのデバイスを一覧表示
-- `list_tasks.py`: デバイスのループまたは固定タスクを一覧表示
-- `switch_next.py`: 次のコンテンツに切り替え
-
-テキスト、画像、Canvas のヘルパースクリプトは `--task-alias` に対応しており、デバイスのタスク一覧に表示される読みやすいタスク名を設定できます。
-
-固定リストの内容を更新するには `--task-type fixed` を指定します。`taskKey` は選択したリスト内の項目を指定し、省略すると最初の該当 API 項目を更新します。固定コンテンツは、現在表示中でも `refreshNow` が `true` でも、次回の予定された更新を待ちます。Canvas の `--payload` ではファイル内の `taskType` を保持し、明示した `--task-type` だけが上書きします。`taskType` を省略すると `loop` になります。
+| `/api/authV2/open/device/:deviceId/tasks/:taskType` | GET      | デバイスのコンテンツ一覧を取得   |
 
 ## リソース
 
@@ -144,9 +119,9 @@ Claude Code、CodeBuddy、Cursor、VS Code、Kimi Code、Hermes、OpenCode、Gem
 このリポジトリは、Dot. デバイス操作と Canvas 設計のための公開ユーザー向け skill package です。Dot Web の API 挙動を変更した場合は、次の項目も同期してください：
 
 - `openapi/dot-openapi.yaml`：OpenAPI 互換 agent と GPT Actions 向け
-- `skills/dot-device-openapi`：デバイス操作スクリプトとエンドポイント説明
+- `skills/dot-device-openapi`：デバイス操作とエンドポイント説明
 - `skills/dot-canvas-designer`：Canvas API payload 設計ルール
-- `plugins/dot-skill`：Codex plugin パッケージ内容
+- `plugins/dot-assistant`：Codex plugin パッケージ内容
 - `dot_web_docs` の Dot Web 公開ドキュメント
 
 内部専用の Studio V2 実装、MongoDB migration、レンダー調査手順は `dot_internal_skill` に置き、この公開 package には含めないでください。

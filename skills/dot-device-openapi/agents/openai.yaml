@@ -7,7 +7,7 @@ description: |
   - Get device status
   - Read and update device settings
   - Switch to next content
-  - List device tasks
+  - List device content
   - Send Text API content
   - Send Image API content
   - Send finished Canvas API payloads
@@ -56,6 +56,6 @@ tools:
   - path: /api/authV2/open/device/{deviceId}/canvas
     method: POST
     description: Display a finished Canvas API payload
-  - path: /api/authV2/open/device/{deviceId}/{taskType}/list
+  - path: /api/authV2/open/device/{deviceId}/tasks/{taskType}
     method: GET
-    description: List device tasks
+    description: List device content

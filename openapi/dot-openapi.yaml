@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Dot Skill OpenAPI
-  version: 0.3.0
+  title: Dot Assistant OpenAPI
+  version: 0.4.0
   summary: Control Dot. devices through the Dot. OpenAPI.
   description: |
-    Dot Skill exposes OpenAPI operations for listing Dot. devices, checking device status,
+    Dot Assistant exposes OpenAPI operations for listing Dot. devices, checking device status,
     switching to the next content item, and sending text, image, or Canvas API content.
 
     API keys are user-managed. Clients should read credentials from a secure local setting
@@ -16,12 +16,12 @@ info:
     email: security@mindreset.tech
   license:
     name: MIT
-    url: https://github.com/MindReset/dot_skill/blob/main/LICENSE
+    url: https://github.com/MindReset/dot_assistant/blob/main/LICENSE
   x-securityPolicyURL: https://dot.mindreset.tech/docs/security_policy
   x-securityContact: security@mindreset.tech
 externalDocs:
-  description: Dot Skill documentation
-  url: https://dot.mindreset.tech/docs/service/open/skill
+  description: Dot Assistant documentation
+  url: https://dot.mindreset.tech/docs/service/open/connect-your-agent
 servers:
   - url: https://dot.mindreset.tech
 security:
@@ -283,6 +283,7 @@ paths:
           $ref: "#/components/responses/RateLimited"
   /api/authV2/open/device/{deviceId}/{taskType}/list:
     get:
+      deprecated: true
       security:
         - bearerAuth: []
         - oauth2:
@@ -291,7 +292,7 @@ paths:
       tags:
         - Devices
       summary: List device tasks.
-      description: List loop or fixed tasks for a Dot. device.
+      description: Use GET /api/authV2/open/device/{deviceId}/tasks/{taskType} for the current device content list.
       parameters:
         - $ref: "#/components/parameters/DeviceId"
         - name: taskType
@@ -306,6 +307,15 @@ paths:
       responses:
         "200":
           description: Device tasks.
+          headers:
+            Deprecation:
+              description: Deprecation date as a Unix timestamp prefixed with @.
+              schema:
+                type: string
+            Link:
+              description: The replacement endpoint with the successor-version relation.
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -316,6 +326,484 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/studio/recommendations:
+    get:
+      operationId: listStudioRecommendations
+      tags:
+        - Content
+      summary: List recommended Content Studio collections.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.devices:read
+      parameters:
+        - &a1
+          name: deviceId
+          in: query
+          schema: &a4
+            type: string
+        - &a2
+          name: pageIndex
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000
+            default: 0
+        - &a3
+          name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentStudioCollections"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/studio/search:
+    get:
+      operationId: searchStudioContent
+      tags:
+        - Content
+      summary: Search Content Studio by keyword.
+      security: &studioContentSecurity
+        - bearerAuth: []
+        - oauth2:
+            - dot.devices:read
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - name: search
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 30
+      responses: &studioContentResponses
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentStudioSearch"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/studio/categories/{category}:
+    get:
+      operationId: browseStudioCategory
+      tags:
+        - Content
+      summary: List Content Studio items in a category.
+      security: *studioContentSecurity
+      parameters:
+        - name: category
+          in: path
+          required: true
+          description: A Content Studio category key. Use ALL to browse all categories.
+          schema: *a4
+        - *a1
+        - *a2
+        - *a3
+      responses: *studioContentResponses
+  /api/authV2/open/studio/collections/{collectionId}:
+    get:
+      operationId: listStudioCollectionContent
+      tags:
+        - Content
+      summary: List the items in a recommended Content Studio collection.
+      security: *studioContentSecurity
+      parameters:
+        - name: collectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-fA-F0-9]{24}$
+        - *a1
+        - *a2
+        - *a3
+      responses: *studioContentResponses
+  /api/authV2/open/studio/{contentId}:
+    get:
+      operationId: getStudioContent
+      tags:
+        - Content
+      summary: Read one Content Studio item, its input fields, and optionally saved connection profiles.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.devices:read
+      parameters:
+        - name: contentId
+          in: path
+          required: true
+          schema: *a4
+        - *a1
+        - name: includeProfiles
+          in: query
+          description: Set to true to return the authenticated account's saved profiles for the service used by this content.
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentStudioDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          description: Saved profile lookup is temporarily unavailable.
+  /api/authV2/open/studio/images/upload:
+    post:
+      operationId: uploadStudioImage
+      tags:
+        - Content
+      summary: Upload an image to use in a Content Studio settings field.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image]
+              additionalProperties: false
+              properties:
+                image:
+                  type: string
+                  contentEncoding: base64
+                  maxLength: 4194304
+                  description: PNG, JPEG, GIF, or WebP. Maximum decoded size is 3 MiB and maximum dimensions are 4096 × 4096 pixels.
+      responses:
+        "201":
+          description: Pass this object as the value of the template's IMAGE field.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [type, key, name, size, mime]
+                properties:
+                  type:
+                    const: cloud
+                  key:
+                    type: string
+                  name:
+                    type: string
+                  size:
+                    type: integer
+                    maximum: 3145728
+                  mime:
+                    type: string
+                    enum: [image/png, image/jpeg, image/gif, image/webp]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          description: The image could not be stored.
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}:
+    get:
+      operationId: listDeviceContent
+      tags:
+        - Content
+      summary: Read a loop or fixed list and its revision.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:read
+      parameters: &a5
+        - &a6
+          $ref: "#/components/parameters/DeviceId"
+        - &a7
+          name: taskType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - loop
+              - fixed
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    post:
+      operationId: addDeviceContent
+      tags:
+        - Content
+      summary: Add a Content Studio item to the device.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: *a5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddDeviceContentRequest"
+      responses:
+        "201":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}/{taskKey}/settings:
+    post:
+      operationId: updateDeviceContentSettings
+      tags:
+        - Content
+      summary: Edit a device content item’s settings.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: &a8
+        - *a6
+        - *a7
+        - name: taskKey
+          in: path
+          required: true
+          schema: *a4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceContentSettingsRequest"
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}/{taskKey}/schedule:
+    post:
+      operationId: updateDeviceContentSchedule
+      tags:
+        - Content
+      summary: Change a fixed item’s schedule in the device timezone.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: *a8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceContentScheduleRequest"
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}/{taskKey}/order:
+    post:
+      operationId: orderDeviceContent
+      tags:
+        - Content
+      summary: Move a loop item within its current list.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: *a8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceContentOrderRequest"
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}/{taskKey}/delete:
+    post:
+      operationId: deleteDeviceContent
+      tags:
+        - Content
+      summary: Remove a single selected device content item.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: *a8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceContentRevision"
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceContentMutation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /api/authV2/open/device/{deviceId}/tasks/{taskType}/{taskKey}/display:
+    post:
+      operationId: displayDeviceContent
+      tags:
+        - Content
+      summary: Request a one-time display of a selected item.
+      security:
+        - bearerAuth: []
+        - oauth2:
+            - dot.device.tasks:write
+      parameters: *a8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceContentRevision"
+      responses:
+        "200":
+          description: Operation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisplayDeviceContentResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ContentConflict"
         "429":
           $ref: "#/components/responses/RateLimited"
 components:
@@ -336,9 +824,20 @@ components:
             dot.devices:read: List Dot. devices and shared read helpers.
             dot.device.status:read: Read Dot. device status.
             dot.device.tasks:read: Read Dot. device task lists.
+            dot.device.tasks:write: Manage device content, schedules, and display.
             dot.device.settings:read: Read Dot. device settings.
             dot.device.settings:write: Update Dot. device settings.
             dot.device.content:write: Push content or switch content on Dot. devices.
+        clientCredentials:
+          tokenUrl: https://dot.mindreset.tech/api/authV2/oauth2/token
+          scopes:
+            dot.devices:read: List Dot. devices and shared read helpers.
+            dot.device.status:read: Read Dot. device status.
+            dot.device.tasks:read: Read Dot. device task lists.
+            dot.device.settings:read: Read Dot. device settings.
+            dot.device.settings:write: Update Dot. device settings.
+            dot.device.content:write: Push content or switch content on Dot. devices.
+            dot.device.tasks:write: Manage device content, schedules, and display.
   parameters:
     DeviceId:
       name: deviceId
@@ -373,13 +872,383 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
-    RateLimited:
-      description: Rate limit exceeded. Limit is 10 requests per second.
+    Forbidden:
+      description: The credential does not grant this permission.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
+    ContentConflict:
+      description: Read the latest list before retrying, or wait for the device to wake.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    RateLimited:
+      description: A request or device refresh limit was reached.
+      headers:
+        Retry-After:
+          description: Seconds until retry.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/OpenApiRateLimitError"
   schemas:
+    ContentStudioSummary:
+      type: object
+      required:
+        - contentId
+        - name
+        - categories
+        - status
+      properties:
+        contentId: &a1
+          type: string
+        name: *a1
+        description: *a1
+        categories: &a2
+          type: array
+          items: *a1
+        status: *a1
+      additionalProperties: false
+    ContentStudioSearch:
+      type: object
+      required:
+        - items
+        - total
+        - pageIndex
+        - pageSize
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentStudioSummary"
+        total:
+          type: integer
+          minimum: 0
+        pageIndex:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+      additionalProperties: false
+    ContentStudioCollections:
+      type: object
+      required:
+        - items
+        - total
+        - pageIndex
+        - pageSize
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - collectionId
+              - name
+              - contentCount
+            properties:
+              collectionId: *a1
+              name: *a1
+              description: *a1
+              contentCount:
+                type: integer
+                minimum: 1
+            additionalProperties: false
+        total:
+          type: integer
+          minimum: 0
+        pageIndex:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+      additionalProperties: false
+    ContentStudioDetail:
+      type: object
+      required:
+        - contentId
+        - name
+        - categories
+        - status
+        - inputFields
+        - supportsSavedConnection
+      properties:
+        contentId: *a1
+        name: *a1
+        description: *a1
+        categories: *a2
+        status: *a1
+        inputFields:
+          type: array
+          items:
+            type: object
+            required:
+              - key
+              - label
+              - type
+              - editable
+            properties:
+              key: *a1
+              label: *a1
+              type: *a1
+              editable:
+                type: boolean
+            additionalProperties: true
+        supportsSavedConnection:
+          type: boolean
+        savedConnections:
+          type: object
+          description: Returned when requested and supported. Contains profile metadata only.
+          required: [defaultProfileId, profiles]
+          properties:
+            defaultProfileId:
+              type: [string, "null"]
+              format: uuid
+            profiles:
+              type: array
+              items:
+                type: object
+                required: [id, name, status]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  status:
+                    const: saved
+                additionalProperties: false
+          additionalProperties: false
+      additionalProperties: false
+    DeviceContentSchedule:
+      type: object
+      required:
+        - startTime
+        - durationSeconds
+      properties:
+        startTime: &a3
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        durationSeconds: &a4
+          type: integer
+          minimum: 1
+          maximum: 86400
+        weekdays: &a5
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+          minItems: 1
+          maxItems: 7
+          description: Monday is 1. Sunday is 7.
+        date: &a6
+          type: string
+          format: date
+          description: Set a single date. Without weekdays or date, the schedule repeats daily.
+      additionalProperties: false
+      not:
+        required:
+          - weekdays
+          - date
+    DeviceContentList:
+      type: object
+      required:
+        - revision
+        - items
+      properties:
+        revision: &a7
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - taskKey
+              - contentId
+              - position
+              - name
+              - configs
+              - editable
+              - schedule
+            properties:
+              taskKey: *a1
+              contentId:
+                type:
+                  - string
+                  - "null"
+              position:
+                type: integer
+                minimum: 0
+              name:
+                type:
+                  - string
+                  - "null"
+              configs: &a8
+                type: object
+                additionalProperties: true
+              editable:
+                type: boolean
+              schedule:
+                oneOf:
+                  - type: object
+                    required:
+                      - startTime
+                      - durationSeconds
+                      - timezone
+                    properties:
+                      startTime: *a3
+                      durationSeconds: *a4
+                      weekdays: *a5
+                      date: *a6
+                      timezone: *a1
+                    additionalProperties: false
+                  - type: "null"
+            additionalProperties: false
+      additionalProperties: false
+    DeviceContentRevision:
+      type: object
+      required:
+        - revision
+      properties:
+        revision: *a7
+      additionalProperties: false
+    AddDeviceContentRequest:
+      type: object
+      required:
+        - revision
+        - contentId
+      properties:
+        revision: *a7
+        contentId: *a1
+        settings: *a8
+        connection: &a9
+          oneOf:
+            - type: object
+              required:
+                - mode
+              properties:
+                mode:
+                  type: string
+                  enum:
+                    - default
+                    - none
+              additionalProperties: false
+            - type: object
+              required:
+                - mode
+                - profileId
+              properties:
+                mode:
+                  type: string
+                  enum:
+                    - profile
+                profileId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+            - type: object
+              required: [mode, value]
+              properties:
+                mode:
+                  const: custom
+                value:
+                  type: string
+                  minLength: 1
+                  maxLength: 2048
+                  writeOnly: true
+                  description: Provider-specific credential or identifier, encrypted for the item.
+              additionalProperties: false
+        position:
+          type: integer
+          minimum: 0
+        schedule:
+          $ref: "#/components/schemas/DeviceContentSchedule"
+      additionalProperties: false
+    DeviceContentSettingsRequest:
+      type: object
+      required:
+        - revision
+        - settings
+      properties:
+        revision: *a7
+        settings: *a8
+        connection: *a9
+      additionalProperties: false
+    DeviceContentScheduleRequest:
+      type: object
+      required:
+        - revision
+        - schedule
+      properties:
+        revision: *a7
+        schedule:
+          $ref: "#/components/schemas/DeviceContentSchedule"
+      additionalProperties: false
+    DeviceContentOrderRequest:
+      type: object
+      required:
+        - revision
+        - position
+      properties:
+        revision: *a7
+        position:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    DeviceContentMutation:
+      type: object
+      required:
+        - taskKey
+        - revision
+      properties:
+        taskKey: *a1
+        revision: *a7
+      additionalProperties: false
+    DisplayDeviceContentResult:
+      type: object
+      required:
+        - taskKey
+        - revision
+        - refreshRequested
+        - expiresAt
+      properties:
+        taskKey: *a1
+        revision: *a7
+        refreshRequested:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    OpenApiRateLimitError:
+      type: object
+      required:
+        - code
+        - message
+        - retryAfter
+        - limitScope
+      properties:
+        code:
+          type: string
+          enum:
+            - RATE_LIMITED
+        message: *a1
+        retryAfter:
+          type: integer
+          minimum: 1
+        limitScope: *a1
+      additionalProperties: false
     Device:
       type: object
       additionalProperties: true
@@ -817,6 +1686,7 @@ components:
     DeviceTask:
       type: object
       additionalProperties: true
+      required: [deprecation]
       properties:
         type:
           type: string
@@ -834,6 +1704,15 @@ components:
           type: boolean
         taskAlias:
           $ref: "#/components/schemas/TaskAlias"
+        deprecation:
+          type: object
+          required: [message, replacement]
+          properties:
+            message:
+              type: string
+            replacement:
+              type: string
+              description: GET path for the current device content list.
     TaskAlias:
       oneOf:
         - type: string

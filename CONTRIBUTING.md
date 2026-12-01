@@ -1,4 +1,4 @@
-# Contributing to Dot Skill
+# Contributing to Dot Assistant
 
 We welcome improvements to skills, public examples, documentation, helper scripts, OpenAPI descriptions, and MCP integrations. Issues and pull requests may be written in English, Simplified Chinese, or Japanese. Use the repository templates and keep each PR focused on one problem.
 
@@ -11,7 +11,7 @@ For a new public tool or a breaking API change, open an issue to discuss the use
 | Device operations and product routing | `skills/dot-device-openapi/` |
 | Content planning and Canvas design | `skills/dot-canvas-designer/` |
 | Compatibility router | `skills/dot-openapi/` |
-| Shared Python client, validation, and MCP server | `dot_mcp/` |
+| Local OAuth and file upload helper | `dot_assistant/` |
 | Public API schema | `openapi/dot-openapi.yaml` |
 | Installation and integration guidance | `README.md`, language variants, and `docs/` |
 
@@ -19,13 +19,13 @@ Reuse existing clients, helpers, and public contracts. Hardware features do not 
 
 ## Keep the plugin bundle aligned
 
-`plugins/dot-skill/` mirrors canonical content for portable installation. Do not edit only that copy. After changing bundled files, run from the repository root:
+`plugins/dot-assistant/` mirrors canonical content for portable installation. Do not edit only that copy. After changing bundled files, run from the repository root:
 
 ```sh
 python scripts/sync_bundle.py
 ```
 
-The script also synchronizes compatibility helper scripts. Review its output and include the corresponding mirrored changes in the same PR. To inspect synchronization without changing files:
+Review its output and include the corresponding mirrored changes in the same PR. To inspect synchronization without changing files:
 
 ```sh
 python scripts/sync_bundle.py --check

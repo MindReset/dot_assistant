@@ -30,7 +30,7 @@ The panel resolution is 1216 × 684 in the firmware reference. Confirm orientati
 
 The published Display Mode reference targets firmware 1.3.1. Complete Wi-Fi Time Sync first, put the computer and device on the same trusted LAN, then open Main menu → More → Display on the device. Use the shown IP address with the official browser example. It supports 200 × 200 black-and-white or four-level grayscale frames and receives button events. Long-press the top button to leave Display Mode.
 
-Display Mode has no additional login authentication and accepts one active client. Do not expose the device port to the internet. Use the documented local protocol rather than Dot API keys, cloud device IDs, or Canvas sending scripts.
+Display Mode has no additional login authentication and accepts one active client. Do not expose the device port to the internet. Connect over the documented local protocol.
 
 ## Design versus delivery
 

@@ -4,7 +4,7 @@ Design a glanceable physical display, not a scaled-down web page. Reuse a workin
 
 ## Confirm the display profile
 
-Record the actual model, usable width and height, orientation, palette, frame, and refresh behavior before choosing geometry. The Quote/0 public Canvas baseline is 296 × 152; it is not a universal canvas. See the [product and integration guide](https://github.com/MindReset/dot_skill/blob/main/skills/dot-device-openapi/references/products.md) for Rand/0 and Read Pico routes.
+Record the actual model, usable width and height, orientation, palette, frame, and refresh behavior before choosing geometry. The Quote/0 public Canvas baseline is 296 × 152; it is not a universal canvas. See the [product and integration guide](https://github.com/MindReset/dot_assistant/blob/main/skills/dot-device-openapi/references/products.md) for Rand/0 and Read Pico routes.
 
 A panel's native grayscale does not prove that a particular transport or refresh mode preserves those levels. Check the final output path. Do not invent device selectors or send Canvas JSON to a firmware or image-frame interface.
 
@@ -24,7 +24,7 @@ Use normal flow before absolute positioning. Reserve absolute positioning for an
 
 Choose readable fonts with the required glyphs. Use a restrained set of roles: primary value or headline, ordinary label, secondary metadata. Size, position, weight, contrast, and whitespace all establish hierarchy; not every string needs to be large or bold.
 
-Use the font utilities documented in the public [Canvas API reference](https://dot.mindreset.tech/docs/service/open/canvas_api). Do not assume a system font, a private font name, or arbitrary pixel-font scaling is available. Pixel fonts are useful when their native rhythm improves compact rows, not simply because the display is small.
+Use the font utilities documented in the public [Canvas API reference](https://dot.mindreset.tech/docs/service/open/personal/manage-device/content/settings/canvas_api). Do not assume a system font, a private font name, or arbitrary pixel-font scaling is available. Pixel fonts are useful when their native rhythm improves compact rows, not simply because the display is small.
 
 Practical starting points from the public font vocabulary:
 

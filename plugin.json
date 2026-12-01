@@ -1,14 +1,14 @@
 {
-  "name": "dot-skill",
-  "version": "0.3.0",
-  "description": "Control Dot. devices and design Canvas API layouts from compatible agents.",
+  "name": "dot-assistant",
+  "version": "0.4.0",
+  "description": "Connect your AI agent to Dot to control devices, design Canvas layouts, and manage your organization’s device software.",
   "author": {
     "name": "MindReset",
     "email": "security@mindreset.tech",
     "url": "https://github.com/MindReset"
   },
-  "homepage": "https://dot.mindreset.tech/docs/service/open/skill",
-  "repository": "https://github.com/MindReset/dot_skill",
+  "homepage": "https://dot.mindreset.tech/docs/service/open/connect-your-agent",
+  "repository": "https://github.com/MindReset/dot_assistant",
   "license": "MIT",
   "keywords": [
     "dot",
@@ -18,6 +18,5 @@
     "mcp",
     "agent-skills"
   ],
-  "skills": "./skills/",
-  "mcpServers": "./mcp.json"
+  "skills": "./skills/"
 }

@@ -18,7 +18,7 @@ Authorization: Bearer dot_app_<your_api_key>
 | `/api/authV2/open/device/:deviceId/settings` | GET | Get device settings |
 | `/api/authV2/open/device/:deviceId/settings` | POST | Update device settings |
 | `/api/authV2/open/device/:deviceId/next` | POST | Switch to next content |
-| `/api/authV2/open/device/:deviceId/:taskType/list` | GET | List loop or fixed tasks |
+| `/api/authV2/open/device/:deviceId/tasks/:taskType` | GET | List loop or fixed content |
 | `/api/authV2/open/device/:deviceId/text` | POST | Display Text API content |
 | `/api/authV2/open/device/:deviceId/image` | POST | Display Image API content |
 | `/api/authV2/open/device/:deviceId/canvas` | POST | Display Canvas API content |

@@ -1,8 +1,17 @@
 # Changelog
 
-All notable changes to Dot Skill will be documented in this file.
+All notable changes to Dot Assistant will be documented in this file.
 
 ## Unreleased
+
+## 0.4.0
+
+- Renamed the public repository and plugin to Dot Assistant.
+- Added remote MCP setup with personal and organization OAuth clients and a Codex configuration example.
+- Added a local command for uploading organization device software drafts and revisions.
+- Retired the local stdio MCP server and the bundled device scripts. Existing users can follow the remote MCP setup guide or call the device OpenAPI directly.
+
+## 0.3.0
 
 - Added `taskType: "loop" | "fixed"` to Text, Image, and Canvas API schemas, MCP inputs, and sending scripts. Omitting it keeps the loop-list default.
 - Added `--task-type` to sending scripts; Canvas payload files retain their target list unless the flag overrides it.

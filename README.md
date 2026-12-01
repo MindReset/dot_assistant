@@ -1,4 +1,4 @@
-# Dot Skill
+# Dot Assistant
 
 **Languages:** [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
@@ -11,27 +11,34 @@
 ![MCP Ready](https://img.shields.io/badge/MCP-Ready-7C3AED?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)
 
-A portable Agent Skill and local MCP server for AI agents to interact with Dot. devices.
+Manage your Dot devices and your organization’s device software with an AI agent.
 
-📚 **Official Documentation**: [https://dot.mindreset.tech/docs/service/open/skill](https://dot.mindreset.tech/docs/service/open/skill)
+📚 **Official Documentation**: [https://dot.mindreset.tech/docs/service/open/connect-your-agent](https://dot.mindreset.tech/docs/service/open/connect-your-agent)
 
-## What is Dot Skill?
+## Set up with your AI agent
 
-Dot Skill allows you to:
+Follow the [Dot Assistant setup guide](https://dot.mindreset.tech/docs/service/open/assistant-setup) to connect an agent that supports remote MCP and the required authentication. Use a personal OAuth client for your devices or an organization OAuth client for your organization’s device software.
 
+## What is Dot Assistant?
+
+Dot Assistant allows you to:
+
+- **Ask about Dot**: Find answers and step-by-step guidance in the official documentation.
 - **Control device content**: Display text, images, Canvas API layouts, and other content on your Dot. devices
 - **Update scheduled content**: Send Text, Image, and Canvas API content to a fixed list and keep its configured display times
 - **Design Canvas layouts**: Build `windowData` cards, dashboards, list views, conditions, and formatting with a dedicated Canvas designer skill
 - **Name API content**: Set a task alias for text, image, and Canvas API items so they are easy to identify
 - **Query device status**: Get real-time information about device battery, WiFi signal, and current display
 - **Manage devices**: List your devices, get device IDs, and switch between content
+- **Manage organization device software**: Check projects and versions, upload drafts, publish test releases, and submit stable releases for review
 
 The repository now splits responsibilities into:
 
-- `dot-device-openapi`: device interaction, API calls, and helper scripts
+- [`dot-docs`](skills/dot-docs/SKILL.md): official documentation lookup and guidance
+- `dot-device-openapi`: device operations and API guidance
 - `dot-canvas-designer`: Canvas API `windowData` design and layout guidance
 - `dot-openapi`: compatibility router for older installs
-- `dot_mcp`: shared Python client, Canvas validator, and local stdio MCP server
+- `dot_assistant`: local OAuth and file upload helper for the remote MCP
 
 ## Products and display design
 
@@ -40,32 +47,24 @@ The repository now splits responsibilities into:
 | Read Pico | [Product docs](https://dot.mindreset.tech/docs/read_0), [hardware resource entry](https://github.com/MindReset/dot_open_platform/tree/main/devices/read_0), [official demo firmware](https://github.com/MindReset/read_pico_firmware) |
 | Rand/0 (口袋先知) | [Product docs](https://dot.mindreset.tech/docs/rand_0), [local Display Mode and browser example](https://github.com/MindReset/dot_open_platform/tree/main/capabilities/rand_0_display_mode) |
 
-See the [product guide](skills/dot-device-openapi/references/products.md) for hardware summaries and integration boundaries. These product resources do not imply Dot cloud API support. The account and API-key prerequisites below apply to cloud device operations, not reading hardware references or designing content.
+See the [product guide](skills/dot-device-openapi/references/products.md) for hardware summaries and integration boundaries. These product resources do not imply Dot cloud API support. Credentials are required for cloud device operations.
 
 The Canvas designer includes [content planning](skills/dot-canvas-designer/references/content-design.md) and [e-paper layout guidance](skills/dot-canvas-designer/references/display-design.md): information hierarchy, typography, image treatment, localization, and empty or stale states.
 
-## Prerequisites
-
-- A Dot. account with at least one device
-- An API key from the Dot. App
-- Python 3.10+ installed locally (for the helper scripts or MCP server)
-
-## Installation
-
-Fixed-list updates require version 0.3.0 or later of your installed plugin, skills, and MCP server. Update or reinstall using the original installation method, then restart your agent and MCP server. For GPT Actions or OpenAPI-compatible tools, re-import the latest OpenAPI schema.
+## Install Agent Skills or connect through OpenAPI
 
 ### Install as a Codex plugin
 
 Add this repository as a Codex marketplace:
 
 ```bash
-codex plugin marketplace add git@github.com:MindReset/dot_skill.git
+codex plugin marketplace add git@github.com:MindReset/dot_assistant.git
 ```
 
 Then install the plugin:
 
 ```bash
-codex plugin add dot-skill@mindreset-dot-skill
+codex plugin add dot-assistant@mindreset-dot-assistant
 ```
 
 Start a new Codex thread after installation so Codex can load the plugin's skills.
@@ -75,7 +74,7 @@ Start a new Codex thread after installation so Codex can load the plugin's skill
 Import the OpenAPI schema:
 
 ```text
-https://raw.githubusercontent.com/MindReset/dot_skill/main/openapi/dot-openapi.yaml
+https://raw.githubusercontent.com/MindReset/dot_assistant/main/openapi/dot-openapi.yaml
 ```
 
 Configure Bearer authentication with a Dot. API key:
@@ -89,70 +88,44 @@ Public GPTs or agents that call Dot. APIs should include the Dot. privacy policy
 - Privacy Policy: [https://dot.mindreset.tech/docs/privacy](https://dot.mindreset.tech/docs/privacy)
 - Terms of Service: [https://dot.mindreset.tech/docs/terms](https://dot.mindreset.tech/docs/terms)
 
-### Use with MCP-compatible agents
-
-The repository includes a local stdio MCP server with fixed Dot tools. Install it with `pipx` or run it on demand with `uvx`:
-
-```bash
-pipx install git+https://github.com/MindReset/dot_skill.git
-```
-
-```bash
-uvx --from git+https://github.com/MindReset/dot_skill.git dot-mcp
-```
-
-Set the key in the environment of the agent process:
-
-```bash
-export DOT_API_KEY="dot_app_<your_api_key>"
-```
-
-Use [`docs/mcp-configs.md`](docs/mcp-configs.md) for Claude Code, CodeBuddy, Cursor, VS Code, Kimi Code, Hermes, OpenCode, Gemini CLI, Goose, Trae, MiniMax Code, and DeepSeek Harness configuration examples. Remote MCP is not included.
-
 ### Install with `npx skills add` (Recommended)
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git
+npx skills add https://github.com/MindReset/dot_assistant.git
 ```
 
 Install only the device interaction skill:
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git --skill dot-device-openapi
+npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-device-openapi
 ```
 
 Install only the Canvas designer skill:
 
 ```bash
-npx skills add https://github.com/MindReset/dot_skill.git --skill dot-canvas-designer
+npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-canvas-designer
 ```
 
 ### Manual Install
 
 ```bash
 mkdir -p ~/.agents/skills
-ln -sfn /path/to/dot_skill/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
-ln -sfn /path/to/dot_skill/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
+ln -sfn /path/to/dot_assistant/skills/dot-docs ~/.agents/skills/dot-docs
+ln -sfn /path/to/dot_assistant/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
+ln -sfn /path/to/dot_assistant/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
 ```
 
 Restart your agent after installation.
 
-## Quick Start
+## OpenAPI quick start
 
 1. **Get your API key**: Follow the [official documentation](https://dot.mindreset.tech/docs/service/open/get_api)
-2. **Get your device ID**: Follow the [official documentation](https://dot.mindreset.tech/docs/service/open/get_device_id)
+2. **Get your device ID**: Follow the [official documentation](https://dot.mindreset.tech/docs/service/open/personal/manage-device/get_device_id)
 3. **Start using the API**: See [Device API Reference](skills/dot-device-openapi/references/api_reference.md) for endpoints and [Canvas windowData Reference](skills/dot-canvas-designer/references/windowdata.md) for Canvas layout design
 
-## Agent Platform Compatibility
+## Agent compatibility
 
-| Platform | Status | Integration path |
-| --- | --- | --- |
-| Codex | Supported | Repository marketplace at `.agents/plugins/marketplace.json` |
-| OpenAI GPT Actions | Supported via schema | Import `openapi/dot-openapi.yaml` and configure Bearer auth |
-| Claude Code, CodeBuddy, Cursor, VS Code, Kimi Code | Experimental | Use the canonical skills and the local stdio MCP configuration |
-| Hermes, OpenCode, Gemini CLI, Goose | Experimental | Register `dot-mcp` as a local stdio server |
-| Trae, MiniMax Code, DeepSeek Harness | Experimental | MCP-first; use the platform-specific notes in `docs/mcp-configs.md` |
-| Remote MCP and MCP Registry | Planned | No release window is confirmed |
+See [Agent support](docs/agent-support.md) for remote MCP requirements, skill installation routes, and OpenAPI integrations.
 
 ## API Overview
 
@@ -167,27 +140,7 @@ Restart your agent after installation.
 | `/api/authV2/open/device/:deviceId/text`           | POST   | Display text content   |
 | `/api/authV2/open/device/:deviceId/image`          | POST   | Display image content  |
 | `/api/authV2/open/device/:deviceId/canvas`         | POST   | Display canvas content |
-| `/api/authV2/open/device/:deviceId/:taskType/list` | GET    | List device tasks      |
-
-## Helper Scripts
-
-The `skills/dot-device-openapi/scripts/` directory contains Python helper scripts:
-
-- `send_text.py`: Send text to a device
-- `send_image.py`: Send an image to a device
-- `send_canvas.py`: Send a Canvas API JSON layout to a device
-- `get_device_status.py`: Get current device status
-- `get_device_settings.py`: Get device settings
-- `update_device_settings.py`: Update device settings
-- `list_devices.py`: List all your devices
-- `list_tasks.py`: List device loop or fixed tasks
-- `switch_next.py`: Switch to the next content
-
-All helper scripts use the shared `dot_mcp` client and Canvas validator. Run `python scripts/sync_bundle.py --check` before publishing to detect drift in the portable plugin bundle.
-
-Text, image, and Canvas helper scripts support `--task-alias` to set the human-readable task name shown in the device task list.
-
-Use `--task-type fixed` to update a fixed-list item. `taskKey` selects an item within that list; without it, the first matching API item is updated. Fixed content waits for its next scheduled refresh, even if it is currently displayed or `refreshNow` is `true`. Canvas `--payload` keeps the file's `taskType` unless an explicit `--task-type` overrides it. Omitting `taskType` defaults to `loop`.
+| `/api/authV2/open/device/:deviceId/tasks/:taskType` | GET    | List device content      |
 
 ## Resources
 
@@ -197,7 +150,7 @@ Use `--task-type fixed` to update a fixed-list item. `taskKey` selects an item w
 - [Authentication](skills/dot-device-openapi/references/authentication.md) - How to authenticate requests
 - [OpenAPI Schema](openapi/dot-openapi.yaml) - Importable schema for Actions and OpenAPI-compatible tools
 - [Agent support](docs/agent-support.md) - Platform status and installation routes
-- [MCP configuration](docs/mcp-configs.md) - Local stdio configuration examples
+- [MCP configuration](docs/mcp-configs.md) - Remote MCP connection requirements
 - [Security Policy](SECURITY.md) - Credential handling and vulnerability reporting
 - [Official Dot. Security Policy](https://dot.mindreset.tech/docs/security_policy) - Responsible disclosure process
 - [Support](SUPPORT.md) - Issue reporting guidance
@@ -208,11 +161,11 @@ Use `--task-type fixed` to update a fixed-list item. `taskKey` selects an item w
 This repository is the public, user-facing skill package for Dot. device control and Canvas design. When Dot Web changes API behavior, keep these surfaces aligned:
 
 - `openapi/dot-openapi.yaml` for OpenAPI-compatible agents and GPT Actions
-- `skills/dot-device-openapi` for device interaction scripts and endpoint guidance
+- `skills/dot-device-openapi` for device operations and endpoint guidance
 - `skills/dot-canvas-designer` for Canvas API payload design rules
-- `plugins/dot-skill` for Codex plugin packaging
-- `dot_mcp` and `pyproject.toml` for the local MCP runtime
-- `plugin.json`, `mcp.json`, `.claude-plugin`, and `.codebuddy-plugin` for portable plugin metadata
+- `plugins/dot-assistant` for Codex plugin packaging
+- `dot_assistant` and `pyproject.toml` for the local OAuth and upload helper
+- `plugin.json`, `.claude-plugin`, and `.codebuddy-plugin` for portable plugin metadata
 - `scripts/sync_bundle.py` to keep the plugin bundle aligned with canonical skills and OpenAPI content
 - Dot Web public docs under `dot_web_docs`
 

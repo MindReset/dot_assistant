@@ -1,51 +1,18 @@
 # Authentication
 
-## Overview
+## Remote MCP
 
-All Dot Skill requests require authentication using a Bearer token in the Authorization header.
+Use the [Dot Assistant setup guide](https://dot.mindreset.tech/docs/service/open/assistant-setup) to connect a personal OAuth client. Enter its Client ID and Secret in your own terminal through `dot-assistant configure`. The MCP client supplies the resulting access token in the `Authorization` header.
 
-## Getting an API Key
+## Direct device API requests
 
-1. Open the Dot. App
-2. Go to the "More" tab
-3. Tap on "API Keys"
-4. Tap "Create API Key"
-5. Save the key securely - the app will not show it again
+Use a [personal API key](https://dot.mindreset.tech/docs/service/open/get_api) or an access token from a [personal OAuth client](https://dot.mindreset.tech/docs/service/open/personal/create_oauth_client). Set the OAuth scope for the operation you need. For example, `dot.devices:read` permits listing devices.
 
-## Using the API Key
-
-Include the API key in the Authorization header:
-
-```http
-Authorization: Bearer dot_app_<your_api_key>
-```
-
-Example:
+Both credentials use the Bearer authorization header. For an API key available in the calling environment:
 
 ```bash
-curl -X GET \
-  https://dot.mindreset.tech/api/authV2/open/devices \
-  -H 'Authorization: Bearer dot_app_UlSpzXNEXhYZIAFakHLCkMVVBLbsBIWxaRMVaJZGUOYKhDoDRZwLLvLujAIwQxbY'
+curl https://dot.mindreset.tech/api/authV2/open/devices \
+  -H "Authorization: Bearer $DOT_API_KEY"
 ```
 
-## Security Best Practices
-
-1. **Keep your API key secret**: Do not share it or commit it to version control
-2. **Use environment variables**: Store the key in `.env` files or environment variables
-3. **Rotate keys regularly**: Delete and recreate keys if you suspect compromise
-4. **Delete unused keys**: Remove keys that are no longer needed
-
-## Environment Variable
-
-For convenience, you can set the API key as an environment variable:
-
-```bash
-export DOT_API_KEY="dot_app_<your_api_key>"
-```
-
-Then use it in scripts:
-
-```python
-import os
-api_key = os.environ.get('DOT_API_KEY')
-```
+Store keys and client credentials in a secure setting for the calling environment. Keep them out of chat, logs, tool inputs, and version control. Revoke a credential if it may have been exposed.

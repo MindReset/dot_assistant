@@ -1,0 +1,14 @@
+{
+  "name": "dot-assistant",
+  "version": "0.4.0",
+  "description": "Dot Assistant skills for controlling Dot. devices and designing Canvas layouts in Claude Code.",
+  "author": {
+    "name": "MindReset",
+    "email": "security@mindreset.tech",
+    "url": "https://github.com/MindReset"
+  },
+  "homepage": "https://dot.mindreset.tech/docs/service/open/connect-your-agent",
+  "repository": "https://github.com/MindReset/dot_assistant",
+  "license": "MIT",
+  "keywords": ["dot", "mindreset", "device-control", "canvas-api", "mcp"]
+}

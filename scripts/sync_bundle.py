@@ -9,20 +9,18 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "plugins" / "dot-skill"
+BUNDLE = ROOT / "plugins" / "dot-assistant"
 
 SYNC_FILES = (
     "openapi/dot-openapi.yaml",
     "plugin.json",
-    "mcp.json",
-    ".mcp.json",
     ".claude-plugin/plugin.json",
     ".codebuddy-plugin/plugin.json",
 )
 SYNC_DIRECTORIES = (
-    "dot_mcp",
     "skills/dot-canvas-designer",
     "skills/dot-device-openapi",
+    "skills/dot-docs",
     "skills/dot-openapi",
 )
 
@@ -71,12 +69,6 @@ def sync_file(relative: str, *, write: bool) -> list[str]:
     return [f"copy {relative}"]
 
 
-def sync_compatibility_scripts(*, write: bool) -> list[str]:
-    source = ROOT / "skills" / "dot-device-openapi" / "scripts"
-    destination = ROOT / "skills" / "dot-openapi" / "scripts"
-    return sync_directory(source, destination, write=write, label="skills/dot-openapi/scripts")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Report drift without changing files")
@@ -84,7 +76,6 @@ def main() -> int:
     write = not args.check
 
     changes: list[str] = []
-    changes.extend(sync_compatibility_scripts(write=write))
     for directory in SYNC_DIRECTORIES:
         changes.extend(
             sync_directory(

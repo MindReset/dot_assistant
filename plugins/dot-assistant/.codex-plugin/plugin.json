@@ -1,0 +1,51 @@
+{
+  "name": "dot-assistant",
+  "version": "0.4.0",
+  "description": "Find answers in Dot documentation and manage your devices and your organization’s device software.",
+  "author": {
+    "name": "MindReset",
+    "email": "security@mindreset.tech",
+    "url": "https://github.com/MindReset"
+  },
+  "homepage": "https://dot.mindreset.tech/docs/service/open/connect-your-agent",
+  "repository": "https://github.com/MindReset/dot_assistant",
+  "license": "MIT",
+  "keywords": [
+    "dot",
+    "mindreset",
+    "dot-assistant",
+    "openapi",
+    "device-control",
+    "e-ink",
+    "canvas-api",
+    "task-alias",
+    "automation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Dot Assistant",
+    "shortDescription": "Find Dot documentation and manage devices and device software.",
+    "longDescription": "Use Dot Assistant to look up official documentation, check devices, send content, create Canvas layouts, and manage your organization’s device software releases. The setup guide explains how to connect with a personal or organization OAuth client.",
+    "developerName": "MindReset",
+    "category": "Productivity",
+    "capabilities": [
+      "Device Control",
+      "Dot Documentation",
+      "Remote MCP",
+      "OpenAPI",
+      "Canvas Layouts",
+      "Local Credentials"
+    ],
+    "websiteURL": "https://dot.mindreset.tech/docs/service/open/connect-your-agent",
+    "privacyPolicyURL": "https://dot.mindreset.tech/docs/privacy",
+    "termsOfServiceURL": "https://dot.mindreset.tech/docs/terms",
+    "defaultPrompt": [
+      "List my Dot devices.",
+      "Send a message to my Dot device.",
+      "Create a Dot Canvas dashboard."
+    ],
+    "brandColor": "#111827",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

@@ -217,18 +217,16 @@ wheels = [
 ]
 
 [[package]]
-name = "dot-skill"
-version = "0.3.0"
+name = "dot-assistant"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "mcp" },
-    { name = "pydantic" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "mcp", specifier = ">=1.0.0" },
-    { name = "pydantic", specifier = ">=2.0.0" },
+    { name = "mcp", specifier = ">=2.1.1" },
 ]
 
 [[package]]
