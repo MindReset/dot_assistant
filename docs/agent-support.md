@@ -1,7 +1,8 @@
 # Agent support
 
-- [Connect through remote MCP](https://dot.mindreset.tech/docs/service/open/assistant-setup) in an AI client that supports Streamable HTTP with OAuth client credentials or a local HTTP header helper. The setup guide includes a Codex example.
-- [Install Agent Skills](../README.md#install-agent-skills-or-connect-through-openapi) to give your agent guidance for Dot documentation lookup, device operations, and Canvas design. The repository includes installer metadata for Codex, Claude Code, and CodeBuddy. Other clients can use their supported Agent Skills installation method.
-- [Import the OpenAPI schema](../openapi/dot-openapi.yaml) into GPT Actions or another compatible client to call the device API.
+- **Marketplace.** Use `https://github.com/MindReset/dot_assistant.git` as the source in an AI client that supports GitHub Marketplace sources. [Codex installation example](../README.md#install-as-a-codex-plugin)
+- **Local Agent Skills.** Clone the repository and load the skills from its `skills/` directory using your client's local installation method. [Local installation example](../README.md#install-agent-skills-from-a-local-clone)
+- **Remote MCP.** Connect your personal or organization account in a client that supports Streamable HTTP with OAuth client credentials or a local HTTP header helper. You can set up MCP separately from the plugin or skills. [Remote MCP setup guide](https://dot.mindreset.tech/docs/service/open/assistant-setup)
+- **OpenAPI.** Call the device API from GPT Actions or another compatible client. [OpenAPI schema](../openapi/dot-openapi.yaml)
 
-The remote MCP advertises tools for the connected personal or organization account. Select an integration based on what your client supports and where it runs. Use the local `dot-assistant` helper to configure credentials and upload device software files from your computer.
+The plugin and skills give your agent guidance for Dot documentation, device operations, and Canvas design. Install the local `dot-assistant` command if your MCP client uses a header helper or you need to upload device software from your computer. [Local helper installation](mcp-configs.md#install-the-local-helper)

@@ -17,7 +17,7 @@
 
 ## AI エージェントと連携する
 
-[Dot Assistant セットアップガイド](https://dot.mindreset.tech/docs/service/open/assistant-setup)に沿って、リモート MCP と必要な認証方式に対応する AI エージェントを接続します。自分のデバイスには個人用 OAuth クライアントを、組織のデバイスソフトウェアには組織用 OAuth クライアントを使います。
+[Dot Assistant セットアップガイド](https://dot.mindreset.tech/docs/service/open/assistant-setup)に沿って、リモート MCP と必要な認証方式に対応する AI エージェントを接続します。自分のデバイスには個人用 OAuth クライアントを、組織のデバイスソフトウェアには組織用 OAuth クライアントを使います。クライアントがローカルのヘッダーヘルパーを使う場合や、パソコンからデバイスソフトウェアをアップロードする場合は、[クローンしたリポジトリからヘルパーをインストールします](docs/mcp-configs.md#install-the-local-helper)。
 
 ## Dot Assistant とは？
 
@@ -53,31 +53,28 @@ Canvas デザインスキルには[コンテンツ設計](skills/dot-canvas-desi
 
 ## Agent Skill のインストール
 
-### `npx skills add` でインストール（推奨）
+### Marketplace からプラグインをインストールする
+
+Marketplace に対応するクライアントでは、この GitHub リポジトリをソースに指定できます。Codex では、ソースを追加してからプラグインをインストールします。
 
 ```bash
-npx skills add https://github.com/MindReset/dot_assistant.git
+codex plugin marketplace add https://github.com/MindReset/dot_assistant.git
+codex plugin add dot-assistant@mindreset-dot-assistant
 ```
 
-デバイス操作 skill のみインストール：
+インストール後、新しい Codex セッションを開くとプラグインの Agent Skills が読み込まれます。
+
+### クローンしたリポジトリから Agent Skills をインストールする
+
+Marketplace がなく、ローカルの Agent Skills に対応するクライアントでは、リポジトリをクローンし、`skills/` から必要なスキルを読み込みます。以下は `~/.agents/skills` を使う例です。別のディレクトリを使う場合は、クライアントの手順に沿ってインストールしてください。
 
 ```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-device-openapi
-```
-
-Canvas designer skill のみインストール：
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-canvas-designer
-```
-
-### 手動インストール
-
-```bash
+git clone https://github.com/MindReset/dot_assistant.git
+cd dot_assistant
 mkdir -p ~/.agents/skills
-ln -sfn /path/to/dot_assistant/skills/dot-docs ~/.agents/skills/dot-docs
-ln -sfn /path/to/dot_assistant/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
-ln -sfn /path/to/dot_assistant/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
+ln -sfn "$PWD/skills/dot-docs" ~/.agents/skills/dot-docs
+ln -sfn "$PWD/skills/dot-device-openapi" ~/.agents/skills/dot-device-openapi
+ln -sfn "$PWD/skills/dot-canvas-designer" ~/.agents/skills/dot-canvas-designer
 ```
 
 インストール後、エージェントを再起動してください。

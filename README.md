@@ -17,7 +17,7 @@ Manage your Dot devices and your organization’s device software with an AI age
 
 ## Set up with your AI agent
 
-Follow the [Dot Assistant setup guide](https://dot.mindreset.tech/docs/service/open/assistant-setup) to connect an agent that supports remote MCP and the required authentication. Use a personal OAuth client for your devices or an organization OAuth client for your organization’s device software.
+Follow the [Dot Assistant setup guide](https://dot.mindreset.tech/docs/service/open/assistant-setup) to connect an agent that supports remote MCP and the required authentication. Use a personal OAuth client for your devices or an organization OAuth client for your organization’s device software. For clients that run a local header helper and for uploading device software, [install the local helper from a clone](docs/mcp-configs.md#install-the-local-helper).
 
 ## What is Dot Assistant?
 
@@ -55,19 +55,29 @@ The Canvas designer includes [content planning](skills/dot-canvas-designer/refer
 
 ### Install as a Codex plugin
 
-Add this repository as a Codex marketplace:
+Use the GitHub repository as the Marketplace source. For Codex, add the source and install the plugin.
 
 ```bash
-codex plugin marketplace add git@github.com:MindReset/dot_assistant.git
-```
-
-Then install the plugin:
-
-```bash
+codex plugin marketplace add https://github.com/MindReset/dot_assistant.git
 codex plugin add dot-assistant@mindreset-dot-assistant
 ```
 
 Start a new Codex thread after installation so Codex can load the plugin's skills.
+
+### Install Agent Skills from a local clone
+
+For a client without Marketplace that supports local Agent Skills, clone the repository and load the skills you need from `skills/`. The example below uses the `~/.agents/skills` directory. Follow your client's instructions if it uses another directory.
+
+```bash
+git clone https://github.com/MindReset/dot_assistant.git
+cd dot_assistant
+mkdir -p ~/.agents/skills
+ln -sfn "$PWD/skills/dot-docs" ~/.agents/skills/dot-docs
+ln -sfn "$PWD/skills/dot-device-openapi" ~/.agents/skills/dot-device-openapi
+ln -sfn "$PWD/skills/dot-canvas-designer" ~/.agents/skills/dot-canvas-designer
+```
+
+Restart your agent so it can load the skills.
 
 ### Use with GPT Actions or OpenAPI-compatible agents
 
@@ -87,35 +97,6 @@ Public GPTs or agents that call Dot. APIs should include the Dot. privacy policy
 
 - Privacy Policy: [https://dot.mindreset.tech/docs/privacy](https://dot.mindreset.tech/docs/privacy)
 - Terms of Service: [https://dot.mindreset.tech/docs/terms](https://dot.mindreset.tech/docs/terms)
-
-### Install with `npx skills add` (Recommended)
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git
-```
-
-Install only the device interaction skill:
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-device-openapi
-```
-
-Install only the Canvas designer skill:
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-canvas-designer
-```
-
-### Manual Install
-
-```bash
-mkdir -p ~/.agents/skills
-ln -sfn /path/to/dot_assistant/skills/dot-docs ~/.agents/skills/dot-docs
-ln -sfn /path/to/dot_assistant/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
-ln -sfn /path/to/dot_assistant/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
-```
-
-Restart your agent after installation.
 
 ## OpenAPI quick start
 

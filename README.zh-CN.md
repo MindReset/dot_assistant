@@ -17,7 +17,7 @@
 
 ## 连接你的 AI 助手
 
-按 [Dot 助手 设置指南](https://dot.mindreset.tech/docs/service/open/assistant-setup)，连接支持远程 MCP 和所需身份验证方式的 AI 助手。操作个人设备使用个人 OAuth 客户端，管理组织设备软件使用组织 OAuth 客户端。
+按 [Dot 助手设置指南](https://dot.mindreset.tech/docs/service/open/assistant-setup)，连接支持远程 MCP 和所需身份验证方式的 AI 助手。操作个人设备使用个人 OAuth 客户端，管理组织设备软件使用组织 OAuth 客户端。如果客户端使用本机请求头辅助程序，或你需要从电脑上传设备软件，请[从克隆的仓库安装本机辅助程序](docs/mcp-configs.md#install-the-local-helper)。
 
 ## 什么是 Dot 助手？
 
@@ -55,19 +55,29 @@ Canvas 设计技能新增[内容规划](skills/dot-canvas-designer/references/co
 
 ### 作为 Codex 插件安装
 
-将此仓库添加为 Codex marketplace：
+支持 Marketplace 的客户端可使用 GitHub 仓库作为来源。在 Codex 中，先添加来源，再安装插件。
 
 ```bash
-codex plugin marketplace add git@github.com:MindReset/dot_assistant.git
-```
-
-然后安装插件：
-
-```bash
+codex plugin marketplace add https://github.com/MindReset/dot_assistant.git
 codex plugin add dot-assistant@mindreset-dot-assistant
 ```
 
-安装后请新建一个 Codex 线程，以便 Codex 加载插件中的 skills。
+安装后新建会话，Codex 会加载插件中的 Agent Skills。
+
+### 克隆仓库并安装 Agent Skills
+
+如果客户端支持本机 Agent Skills，且没有 Marketplace，请克隆仓库，再从 `skills/` 加载所需技能。以下示例使用 `~/.agents/skills`。如果客户端使用其他目录，请按它的说明安装。
+
+```bash
+git clone https://github.com/MindReset/dot_assistant.git
+cd dot_assistant
+mkdir -p ~/.agents/skills
+ln -sfn "$PWD/skills/dot-docs" ~/.agents/skills/dot-docs
+ln -sfn "$PWD/skills/dot-device-openapi" ~/.agents/skills/dot-device-openapi
+ln -sfn "$PWD/skills/dot-canvas-designer" ~/.agents/skills/dot-canvas-designer
+```
+
+安装后重启你的客户端，让它加载技能。
 
 ### 用于 GPT Actions 或兼容 OpenAPI 的 agent
 
@@ -87,35 +97,6 @@ Authorization: Bearer dot_app_<your_api_key>
 
 - 隐私政策：[https://dot.mindreset.tech/docs/privacy](https://dot.mindreset.tech/docs/privacy)
 - 用户协议：[https://dot.mindreset.tech/docs/terms](https://dot.mindreset.tech/docs/terms)
-
-### 使用 `npx skills add` 安装（推荐）
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git
-```
-
-仅安装设备交互 skill：
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-device-openapi
-```
-
-仅安装 Canvas 设计 skill：
-
-```bash
-npx skills add https://github.com/MindReset/dot_assistant.git --skill dot-canvas-designer
-```
-
-### 手动安装
-
-```bash
-mkdir -p ~/.agents/skills
-ln -sfn /path/to/dot_assistant/skills/dot-docs ~/.agents/skills/dot-docs
-ln -sfn /path/to/dot_assistant/skills/dot-device-openapi ~/.agents/skills/dot-device-openapi
-ln -sfn /path/to/dot_assistant/skills/dot-canvas-designer ~/.agents/skills/dot-canvas-designer
-```
-
-安装后请重启您的 agent。
 
 ## OpenAPI 快速开始
 
