@@ -20,7 +20,7 @@ from pathlib import Path
 from . import DotError
 from .assistant import NoRedirect, Profile, exchange_token
 
-ARTIFACTS = {"archive": (".tgz", ".tar.gz"), "merged": (".bin",), "ota": (".bin",)}
+ARTIFACTS = {"archive": (".tgz", ".tar.gz"), "merged": (".bin",), "ota": (".bin",), "updater": (".bin",)}
 LOCALES = {"zh-Hans-CN", "en-US", "ja-JP"}
 MAX_ARTIFACT_BYTES = 32 * 1024 * 1024
 OBJECT_ID = re.compile(r"[a-fA-F0-9]{24}\Z")
@@ -89,8 +89,8 @@ def build_upload(args: argparse.Namespace) -> tuple[dict, dict[str, bytes]]:
             "reviewId": review_id,
             "retainFiles": list(dict.fromkeys(args.retain_file)),
         }
-    if not files and not args.retain_file:
-        raise DotError("Choose at least one software file to upload or retain.")
+    if not {"archive", "merged", "ota", "package"}.intersection(files.keys() | set(args.retain_file)):
+        raise DotError("Upload or retain at least one combined flash package, split flash package, or main application package.")
     if args.release_notes is not None:
         _, data = read_workspace_file(args.release_notes, 512 * 1024)
         try:

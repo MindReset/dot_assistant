@@ -90,8 +90,10 @@ class AssistantChecks(unittest.TestCase):
             try:
                 file = Path("version.bin")
                 file.write_bytes(b"confirmed bytes")
+                updater = Path("updater.bin")
+                updater.write_bytes(b"updater")
                 args = argparse.Namespace(
-                    firmware_id=ID, version="1.2.3", channel="TESTING", archive=None, merged=None, ota=file,
+                    firmware_id=ID, version="1.2.3-beta.1", channel="TESTING", archive=None, merged=None, ota=file, updater=updater,
                     revision_version_id=None, review_id=None, retain_file=[], release_notes=None,
                 )
                 body, files = assistant_upload.build_upload(args)
@@ -99,6 +101,11 @@ class AssistantChecks(unittest.TestCase):
                 self.assertEqual(body["artifacts"]["ota"], {
                     "name": "version.bin", "size": 15, "sha256": hashlib.sha256(b"confirmed bytes").hexdigest(),
                 })
+                self.assertEqual(body["artifacts"]["updater"]["sha256"], hashlib.sha256(b"updater").hexdigest())
+                args.ota = None
+                with self.assertRaisesRegex(DotError, "Upload or retain"):
+                    assistant_upload.build_upload(args)
+                args.ota = file
                 file.unlink()
                 file.symlink_to("/etc/passwd")
                 with self.assertRaisesRegex(DotError, "inside the current project"):
@@ -107,17 +114,18 @@ class AssistantChecks(unittest.TestCase):
                 os.chdir(previous)
 
         operations = []
+        updater_target = {**TARGET, "url": SIGNED_URL.replace("/staging?", "/updater?")}
 
         async def call(tool, arguments):
             operations.append((tool, arguments))
             if tool == "dot_org_prepare_upload":
-                return {"uploadId": ID, "uploads": {"ota": TARGET}}
-            return {"id": ID, "version": "1.2.3", "state": "draft", "downloads": [SIGNED_URL]}
+                return {"uploadId": ID, "uploads": {"ota": TARGET, "updater": updater_target}}
+            return {"id": ID, "version": "1.2.3-beta.1", "state": "draft", "downloads": [SIGNED_URL]}
 
         with patch.object(assistant_upload, "put_artifact") as put, contextlib.redirect_stderr(io.StringIO()):
             receipt = asyncio.run(assistant_upload.upload_files(call, body, files))
-            put.assert_called_once_with(TARGET, b"confirmed bytes")
-            self.assertEqual(receipt, {"uploadId": ID, "id": ID, "version": "1.2.3", "state": "draft"})
+            self.assertEqual([call.args for call in put.call_args_list], [(TARGET, b"confirmed bytes"), (updater_target, b"updater")])
+            self.assertEqual(receipt, {"uploadId": ID, "id": ID, "version": "1.2.3-beta.1", "state": "draft"})
             operations.clear()
             put.side_effect = DotError("Upload failed.")
             with self.assertRaisesRegex(DotError, ID) as error:
