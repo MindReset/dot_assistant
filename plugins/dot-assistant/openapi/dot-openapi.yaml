@@ -328,7 +328,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/RateLimited"
-  /api/authV2/open/studio/recommendations:
+  /api/authV2/open/studio/content/recommendations:
     get:
       operationId: listStudioRecommendations
       tags:
@@ -377,7 +377,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/RateLimited"
-  /api/authV2/open/studio/search:
+  /api/authV2/open/studio/content/search:
     get:
       operationId: searchStudioContent
       tags:
@@ -415,7 +415,35 @@ paths:
           $ref: "#/components/responses/NotFound"
         "429":
           $ref: "#/components/responses/RateLimited"
-  /api/authV2/open/studio/categories/{category}:
+  /api/authV2/open/studio/content:
+    get:
+      operationId: listStudioContent
+      tags:
+        - Content
+      summary: Browse Content Studio and optionally filter by device, keyword, category, or collection.
+      security: *studioContentSecurity
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 30
+        - name: category
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+        - name: collectionId
+          in: query
+          schema:
+            type: string
+            pattern: '^[a-fA-F0-9]{24}$'
+      responses: *studioContentResponses
+  /api/authV2/open/studio/content/categories/{category}:
     get:
       operationId: browseStudioCategory
       tags:
@@ -432,7 +460,7 @@ paths:
         - *a2
         - *a3
       responses: *studioContentResponses
-  /api/authV2/open/studio/collections/{collectionId}:
+  /api/authV2/open/studio/content/collections/{collectionId}:
     get:
       operationId: listStudioCollectionContent
       tags:
@@ -450,7 +478,7 @@ paths:
         - *a2
         - *a3
       responses: *studioContentResponses
-  /api/authV2/open/studio/{contentId}:
+  /api/authV2/open/studio/content/{contentId}:
     get:
       operationId: getStudioContent
       tags:
@@ -490,7 +518,7 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           description: Saved profile lookup is temporarily unavailable.
-  /api/authV2/open/studio/images/upload:
+  /api/authV2/open/studio/content/images/upload:
     post:
       operationId: uploadStudioImage
       tags:

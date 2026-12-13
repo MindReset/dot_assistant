@@ -4,6 +4,8 @@ All notable changes to Dot Assistant will be documented in this file.
 
 ## Unreleased
 
+- Content Studio operations now use `/api/authV2/open/studio/content`. Earlier URLs remain available during the transition.
+
 ## 0.4.0
 
 - Renamed the public repository and plugin to Dot Assistant.

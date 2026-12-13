@@ -14,6 +14,13 @@ Authorization: Bearer dot_app_<your_api_key>
 | --- | --- | --- |
 | `/api/authV2/open/devices` | GET | List all devices |
 | `/api/authV2/open/timezones` | GET | List supported timezone keys |
+| `/api/authV2/open/studio/content` | GET | Browse available content |
+| `/api/authV2/open/studio/content/search` | GET | Search by keyword |
+| `/api/authV2/open/studio/content/recommendations` | GET | List recommended collections |
+| `/api/authV2/open/studio/content/categories/:category` | GET | Browse a category |
+| `/api/authV2/open/studio/content/collections/:collectionId` | GET | Browse a collection |
+| `/api/authV2/open/studio/content/:contentId` | GET | Read one item and its editable fields |
+| `/api/authV2/open/studio/content/images/upload` | POST | Upload an image for a content field |
 | `/api/authV2/open/device/:deviceId/status` | GET | Get device status |
 | `/api/authV2/open/device/:deviceId/settings` | GET | Get device settings |
 | `/api/authV2/open/device/:deviceId/settings` | POST | Update device settings |
