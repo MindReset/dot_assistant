@@ -26,7 +26,8 @@ MAX_ARTIFACT_BYTES = 32 * 1024 * 1024
 OBJECT_ID = re.compile(r"[a-fA-F0-9]{24}\Z")
 VERSION = re.compile(r"[0-9][a-zA-Z0-9.+-]{0,30}\Z")
 STATES = ("draft", "pending", "published", "rejected", "disabled", "revoked")
-COS_HOST = re.compile(r"[a-z0-9-]+\.cos\.[a-z0-9-]+\.myqcloud\.com\Z")
+UPLOAD_HOST = "os.mindreset.tech"
+LEGACY_COS_HOST = re.compile(r"[a-z0-9-]+\.cos\.[a-z0-9-]+\.myqcloud\.com\Z")
 SOFTWARE_ERROR = re.compile(r"ORGANIZATION_[A-Z0-9_]{1,80}\Z")
 
 
@@ -113,7 +114,7 @@ def put_artifact(target: object, data: bytes) -> None:
         parsed = urllib.parse.urlsplit(url)
         valid_url = (
             parsed.scheme == "https"
-            and COS_HOST.fullmatch(parsed.hostname or "")
+            and (parsed.hostname == UPLOAD_HOST or LEGACY_COS_HOST.fullmatch(parsed.hostname or ""))
             and parsed.port in (None, 443)
             and parsed.username is None
             and parsed.password is None

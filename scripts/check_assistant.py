@@ -23,7 +23,8 @@ from dot_assistant import DotError, assistant, assistant_upload
 
 
 ID = "a" * 24
-SIGNED_URL = "https://dot-123.cos.ap-guangzhou.myqcloud.com/staging?q-signature=private"
+SIGNED_URL = "https://os.mindreset.tech/staging?q-signature=private"
+LEGACY_SIGNED_URL = "https://dot-123.cos.ap-guangzhou.myqcloud.com/staging?q-signature=private"
 TARGET = {"url": SIGNED_URL, "headers": {"x-cos-acl": "private"}}
 
 
@@ -76,12 +77,16 @@ class AssistantChecks(unittest.TestCase):
                 "x-cos-acl": "private", "content-length": "8",
             })
             for target in (
-                {**TARGET, "url": SIGNED_URL.replace("myqcloud.com", "myqcloud.com.example.org")},
+                {**TARGET, "url": SIGNED_URL.replace("os.mindreset.tech", "os.mindreset.tech.example.org")},
+                {**TARGET, "url": SIGNED_URL.replace("os.mindreset.tech", "cdn.mindreset.tech")},
+                {**TARGET, "url": LEGACY_SIGNED_URL.replace("myqcloud.com", "myqcloud.com.example.org")},
                 {**TARGET, "headers": {"Authorization": "malicious"}},
             ):
                 with self.assertRaisesRegex(DotError, "invalid signed upload target"):
                     assistant_upload.put_artifact(target, b"firmware")
             self.assertEqual(build_opener.return_value.open.call_count, 1)
+            assistant_upload.put_artifact({**TARGET, "url": LEGACY_SIGNED_URL}, b"firmware")
+            self.assertEqual(build_opener.return_value.open.call_args.args[0].full_url, LEGACY_SIGNED_URL)
 
     def test_upload_reuses_read_bytes_and_sanitizes_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
